@@ -431,17 +431,16 @@
     <div class="sec-head"><h2>Estatísticas</h2></div>
     <p class="sec-sub">O retrato da coleção em números — e como minhas notas e meus tempos se comparam com a crítica e com a média dos jogadores.</p>
     <div class="panels">
-      <div class="panel"><h3>Distribuição das notas</h3><div id="chart-notas"></div>
-        <p class="note" id="nota-note"></p></div>
+      <div class="panel"><h3>Distribuição das notas</h3><div id="chart-notas"></div></div>
       <div class="panel"><h3>Finalizados por ano</h3><div id="chart-anos"></div>
-        <p class="note">Ano em que finalizei, quando registrado. Os jogos mais antigos da lista não têm ano anotado.</p></div>
+        <p class="note">Ano em que finalizei, quando registrado.</p></div>
       <div class="panel"><h3>Os que mais tomaram meu tempo</h3><div id="chart-tempos"></div>
         <p class="note" id="tempo-note"></p></div>
     </div>
 
     <div class="compare">
       <h3 class="compare-title">Eu x a crítica (e x o relógio)</h3>
-      <p class="compare-sub">Cruzando minhas notas e tempos dos finalizados com o Metacritic, o OpenCritic e o HowLongToBeat — os mesmos dados que aparecem ao clicar em cada jogo. Só entra na conta jogo que tem os dois lados da comparação, e a base de cada uma vai indicada no painel. Nota 100 com coroa dourada conta como 100.</p>
+      <p class="compare-sub">Comparando minhas notas e tempos dos finalizados com o Metacritic, o OpenCritic e o HowLongToBeat — os mesmos dados que aparecem ao clicar em cada jogo.</p>
       <div class="compare-grid">
         <div class="panel"><h4>Minha nota x Metacritic</h4><div id="cmp-mc"></div></div>
         <div class="panel"><h4>Minha nota x OpenCritic</h4><div id="cmp-oc"></div></div>
@@ -930,9 +929,6 @@ renderWish("planilha");
   $("#chart-notas").innerHTML = notas.map(n =>
     '<div class="bar-row"><span class="lab">' + n + '</span><span class="bar"><i style="width:' +
     Math.round(porNota[n] / maxN * 100) + '%;background:' + cor(n) + '"></i></span><span class="val">' + porNota[n] + '</span></div>').join("");
-  const v = f.filter(g => g.nota >= 90).length, t = f.filter(g => g.nota >= 70 && g.nota < 90).length, a = f.filter(g => g.nota < 70).length;
-  const coroados = f.filter(temCoroa).length;
-  $("#nota-note").textContent = v + " jogos com 90+ (incluindo " + coroados + " com 100 e coroa dourada) · " + t + " entre 70 e 89 · só " + a + " abaixo de 70. Eu escolho bem (ou sou bonzinho na nota).";
 
   const porAno = {};
   f.forEach(g => { if (g.ano) porAno[g.ano] = (porAno[g.ano] || 0) + 1; });
@@ -982,10 +978,6 @@ renderWish("planilha");
     const mediaMinha = lista.reduce((s,g) => s + notaReal(g), 0) / lista.length;
     const mediaCritica = lista.reduce((s,g) => s + EXTRAS[g.capa][chave], 0) / lista.length;
     const diff = mediaMinha - mediaCritica;
-    const acima = lista.filter(g => notaReal(g) > EXTRAS[g.capa][chave]).length;
-    const igual = lista.filter(g => notaReal(g) === EXTRAS[g.capa][chave]).length;
-    const abaixo = lista.length - acima - igual;
-    const diffAbs = lista.reduce((s,g) => s + Math.abs(notaReal(g) - EXTRAS[g.capa][chave]), 0) / lista.length;
     const fora = f.length - lista.length;
     const intensidade = Math.abs(diff) < 0.5 ? "praticamente a mesma nota"
       : Math.abs(diff) < 3 ? "nota um pouco " + (diff > 0 ? "maior" : "menor")
@@ -997,8 +989,7 @@ renderWish("planilha");
       '<p class="note">Base: ' + lista.length + ' dos ' + f.length + ' finalizados têm nota n' +
       (rotulo === "Metacritic" ? "o Metacritic" : "o OpenCritic") +
       (fora ? ' (' + fora + (fora === 1 ? ' fica fora' : ' ficam fora') + ' da conta)' : '') +
-      '. Dei nota maior em ' + acima + ', igual em ' + igual + ' e menor em ' + abaixo +
-      ' — a diferença absoluta média é de ' + fmt1(diffAbs) + ' pontos por jogo.</p>';
+      '.</p>';
   }
   $("#cmp-mc").innerHTML = painelNota("mc", "Metacritic", "o Metacritic");
   $("#cmp-oc").innerHTML = painelNota("oc", "OpenCritic", "o OpenCritic");
@@ -1014,8 +1005,7 @@ renderWish("planilha");
   $("#cmp-divergencias").innerHTML =
     '<div class="div-cols">' +
     '<div><h5>Dei bem mais que a crítica</h5>' + mais.map(linhaNota).join("") + '</div>' +
-    '<div><h5>Dei bem menos que a crítica</h5>' + menos.map(linhaNota).join("") + '</div></div>' +
-    '<p class="note">Base: os mesmos ' + comMC.length + ' finalizados com Metascore. Clica num jogo pra ver os detalhes dele.</p>';
+    '<div><h5>Dei bem menos que a crítica</h5>' + menos.map(linhaNota).join("") + '</div></div>';
 
   /* --- meu tempo x HowLongToBeat --- */
   /* HLTB vem como "51h", "12½h" ou "29min" no EXTRAS. */
@@ -1043,27 +1033,7 @@ renderWish("planilha");
     const mediaMeu = somaMeu / listaTempo.length;
     const mediaHLTB = somaHLTB / listaTempo.length;
     const pct = (somaMeu / somaHLTB - 1) * 100;
-    const acimaT = listaTempo.filter(x => x.meu > x.hltb).length;
-    const igualT = listaTempo.filter(x => x.meu === x.hltb).length;
-    const abaixoT = listaTempo.length - acimaT - igualT;
-    const foraT = comTempo.length - listaTempo.length;
     const maiorMedia = Math.max(mediaMeu, mediaHLTB);
-    /* história + extras, quando o HLTB traz esse tempo */
-    const listaExtras = listaTempo
-      .map(x => ({ ...x, extras: minutosHLTB(EXTRAS[x.g.capa].hltbX) }))
-      .filter(x => x.extras > 0);
-    let notaExtras = "";
-    if (listaExtras.length) {
-      const somaMeuX = listaExtras.reduce((s,x) => s + x.meu, 0);
-      const somaExtras = listaExtras.reduce((s,x) => s + x.extras, 0);
-      const pctX = (somaMeuX / somaExtras - 1) * 100;
-      notaExtras = '<p class="note">Contra <strong>história + extras</strong>, o sinal ' +
-        (pctX < 0 ? "inverte" : "se mantém") + ': nos ' + listaExtras.length +
-        ' desses jogos com esse tempo no HLTB, somo ' + fmtDur(somaMeuX) + ' contra ' +
-        fmtDur(somaExtras) + ' — ' + Math.round(Math.abs(pctX)) + '% a ' +
-        (pctX < 0 ? "menos" : "mais") +
-        '. Fico entre só a história e fazer quase tudo.</p>';
-    }
     const linhaTempo = x => linhaJogo(x.g,
       "eu " + x.g.tempo + " · HLTB " + EXTRAS[x.g.capa].hltb,
       fmtDurSinal(x.meu - x.hltb), x.meu - x.hltb);
@@ -1081,15 +1051,6 @@ renderWish("planilha");
         : "Fecho mais rápido que a média da história principal.") + '</p>' +
       barra("Meu tempo", fmt1(mediaMeu / 60) + "h", mediaMeu / maiorMedia * 100, "var(--accent)") +
       barra("HLTB", fmt1(mediaHLTB / 60) + "h", mediaHLTB / maiorMedia * 100, "var(--critica)") +
-      '<p class="note">Médias por jogo, acima. Somando os ' + listaTempo.length + ' jogos: ' +
-      fmtDur(somaMeu) + ' meus contra ' + fmtDur(somaHLTB) + ' do HLTB (' +
-      fmtDurSinal(somaMeu - somaHLTB) + ' no total, ' +
-      fmtDurSinal(mediaMeu - mediaHLTB) + ' por jogo).</p>' +
-      '<p class="note">Base: ' + listaTempo.length + ' jogos com meu tempo registrado e tempo de ' +
-      'história principal no HLTB, de ' + comTempo.length + ' com tempo meu' +
-      (foraT ? ' (' + foraT + (foraT === 1 ? ' fica fora' : ' ficam fora') + ' por não ter HLTB)' : '') +
-      '. Fiquei acima da média em ' + acimaT + ', abaixo em ' + abaixoT + ' e igual em ' + igualT + '.</p>' +
-      notaExtras +
       '</div><div class="tempo-ex">' +
       '<h5>Onde mais passei da média</h5>' + passou.map(linhaTempo).join("") +
       '<h5>Onde fechei mais rápido que a média</h5>' + rapido.map(linhaTempo).join("") +
